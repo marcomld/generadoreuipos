@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futbol Creator Pro</title>
+    <meta name="description" content="Generador de Equipos para Fútbol">
+    <meta name="keywords" content="equipos, fútbol, generador, arqueros, jugadores">
+    <meta name="author" content="Marco Maldonado">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚽</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2ecc71;
+            --secondary: #27ae60;
+            --accent: #f1c40f;
+            --dark: #1e272e;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #111, #0b3d1d);
+            background-attachment: fixed;
+            color: white;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #2ecc71, #f1c40f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .subtitle {
+            color: #bdc3c7;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        @media (min-width: 900px) {
+            .main-container {
+                grid-template-columns: 350px 1fr;
+            }
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2ecc71;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid #444;
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(0, 0, 0, 0.5);
+            box-shadow: 0 0 15px rgba(46, 204, 113, 0.2);
+        }
+
+        textarea {
+            height: 150px;
+            resize: vertical;
+        }
+
+        .gk-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        button.cta {
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            border: none;
+            width: 100%;
+            padding: 15px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button.cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(46, 204, 113, 0.3);
+        }
+
+        button.cta:active {
+            transform: translateY(1px);
+        }
+
+        .teams-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .teams-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .team-card {
+            background: rgba(20, 20, 20, 0.6);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .team-header {
+            padding: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .team-a .team-header {
+            background: linear-gradient(to right, #2980b9, #3498db);
+        }
+
+        .team-b .team-header {
+            background: linear-gradient(to right, #c0392b, #e74c3c);
+        }
+
+        .reserves .team-header {
+            background: linear-gradient(to right, #7f8c8d, #95a5a6);
+        }
+
+        .player-list {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .player-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 3px solid transparent;
+        }
+
+        .team-a .player-item {
+            border-left-color: #3498db;
+        }
+
+        .team-b .player-item {
+            border-left-color: #e74c3c;
+        }
+
+        .player-item.gk {
+            background: rgba(241, 196, 15, 0.1);
+            border-left-color: #f1c40f !important;
+            font-weight: bold;
+        }
+
+        .badge {
+            font-size: 0.8rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: #f1c40f;
+            color: black;
+            font-weight: bold;
+        }
+
+        /* --- Loading Animation --- */
+        .loader-container {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loader-text {
+            font-size: 1.5rem;
+            color: var(--accent);
+            margin-top: 15px;
+            letter-spacing: 2px;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.5;
+            }
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.1);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            margin: 0 auto;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* --- Share Button --- */
+        .actions-row {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn-share {
+            background: #25D366;
+            /* WhatsApp Green */
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+        }
+
+        .btn-share:hover {
+            transform: scale(1.05);
+            background: #20bd5a;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Generador de Equipos</h1>
+    <p class="subtitle">Organiza tus partidos de forma justa y rápida</p>
+
+    <div class="main-container">
+        <!-- Input Section -->
+        <div class="card">
+            <div class="form-group">
+                <label for="totalPlayers">Total Jugadores (Campo + Arco)</label>
+                <input type="number" id="totalPlayers" value="12" min="4" step="2">
+                <small style="color: #bbb; display: block; margin-top: 5px;">Debe ser un número par.</small>
+            </div>
+
+            <div class="form-group">
+                <label>Arqueros (2)</label>
+                <div class="gk-inputs">
+                    <input type="text" id="gk1" placeholder="Arquero 1">
+                    <input type="text" id="gk2" placeholder="Arquero 2">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="fieldPlayers">Jugadores de Campo</label>
+                <textarea id="fieldPlayers"
+                    placeholder="Pega la lista de nombres aquí...&#10;Juan&#10;Pedro&#10;Luis..."></textarea>
+            </div>
+
+            <button class="cta" onclick="generarEquipos()">Sorteo Aleatorio</button>
+        </div>
+
+        <!-- Loader -->
+        <div id="loader" class="loader-container">
+            <div class="spinner"></div>
+            <div class="loader-text">MEZCLANDO JUGADORES...</div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsArea" class="teams-container">
+            <!-- Team A -->
+            <div class="team-card team-a">
+                <div class="team-header">Equipo A</div>
+                <div class="player-list" id="listA"></div>
+            </div>
+
+            <!-- Team B -->
+            <div class="team-card team-b">
+                <div class="team-header">Equipo B</div>
+                <div class="player-list" id="listB"></div>
+            </div>
+
+            <!-- Reserves (Hidden checks) -->
+            <div class="team-card reserves" id="reservesCard" style="display: none;">
+                <div class="team-header">Reservas</div>
+                <div class="player-list" id="listReserves"></div>
+            </div>
+
+            <!-- Share Button -->
+            <div class="actions-row">
+                <button class="btn-share" onclick="copiarEquipos()">
+                    <span>📋 Copiar para WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        function generarEquipos() {
+            // 1. Get Values
+            const totalTarget = parseInt(document.getElementById('totalPlayers').value);
+            const gk1 = document.getElementById('gk1').value.trim();
+            const gk2 = document.getElementById('gk2').value.trim();
+            const rawField = document.getElementById('fieldPlayers').value.trim();
+
+            // 2. Validation
+            if (totalTarget % 2 !== 0) {
+                alert("El número total de jugadores debe ser par para equipos equitativos.");
+                return;
+            }
+            if (!gk1 || !gk2) {
+                alert("Por favor ingresa los nombres de ambos arqueros.");
+                return;
+            }
+
+            let fieldPlayers = rawField.split('\n').map(p => p.trim()).filter(p => p !== '');
+            const playersPerTeam = totalTarget / 2;
+            const fieldNeeded = totalTarget - 2;
+
+            if (fieldPlayers.length < fieldNeeded) {
+                alert(`No hay suficientes jugadores de campo. Necesitas al menos ${fieldNeeded} para completar el total de ${totalTarget} jugadores.`);
+                return;
+            }
+
+            // --- ANIMATION START ---
+            const resultsArea = document.getElementById('resultsArea');
+            const loader = document.getElementById('loader');
+
+            // Hide previous results
+            resultsArea.classList.remove('visible');
+            resultsArea.style.display = 'none'; // fully hide to prevent layout shift
+            // Show loader
+            loader.style.display = 'block';
+
+            // Wait 2 seconds for suspense
+            setTimeout(() => {
+                executeGeneration(gk1, gk2, fieldPlayers, fieldNeeded);
+                loader.style.display = 'none';
+                resultsArea.style.display = 'grid'; // restore grid layout
+                // Small timeout to allow display:grid to apply before adding class for opacity transition
+                setTimeout(() => resultsArea.classList.add('visible'), 50);
+
+                // --- CONFETTI ---
+                confetti({
+                    particleCount: 150,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#2ecc71', '#f1c40f', '#e74c3c', '#3498db']
+                });
+
+            }, 2000);
+        }
+
+        function executeGeneration(gk1, gk2, fieldPlayers, fieldNeeded) {
+            // 3. Process Logic
+            // Randomize GKs
+            let gks = [gk1, gk2];
+            if (Math.random() > 0.5) gks.reverse();
+
+            // Shuffle Field Players (Fisher-Yates)
+            for (let i = fieldPlayers.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [fieldPlayers[i], fieldPlayers[j]] = [fieldPlayers[j], fieldPlayers[i]];
+            }
+
+            // Slice
+            const activeField = fieldPlayers.slice(0, fieldNeeded);
+            const reserves = fieldPlayers.slice(fieldNeeded);
+
+            // Distribute
+            const halfField = fieldNeeded / 2;
+            const teamA_Field = activeField.slice(0, halfField);
+            const teamB_Field = activeField.slice(halfField);
+
+            // 4. Render
+            renderTeam('listA', gks[0], teamA_Field);
+            renderTeam('listB', gks[1], teamB_Field);
+
+            // Render Reserves
+            const reservesContainer = document.getElementById('reservesCard');
+            const reservesList = document.getElementById('listReserves');
+            if (reserves.length > 0) {
+                reservesContainer.style.display = 'block';
+                reservesList.innerHTML = reserves.map(p =>
+                    `<div class="player-item"><span>${p}</span></div>`
+                ).join('');
+            } else {
+                reservesContainer.style.display = 'none';
+            }
+        }
+
+        function copiarEquipos() {
+            const teamA = parseTeam('listA', 'Equipo A');
+            const teamB = parseTeam('listB', 'Equipo B');
+            let text = `⚽ *PARTIDO DE FÚTBOL* ⚽\n\n${teamA}\n\n${teamB}`;
+
+            // Reserves check
+            const resStyles = document.getElementById('reservesCard').style.display;
+            if (resStyles !== 'none') {
+                const resList = document.getElementById('listReserves');
+                const names = Array.from(resList.querySelectorAll('.player-item span')).map(s => s.innerText).join(', ');
+                text += `\n\n⚠️ *Reservas:* ${names}`;
+            }
+
+            navigator.clipboard.writeText(text).then(() => {
+                alert("¡Equipos copiados al portapapeles!");
+            }).catch(err => {
+                console.error('Error al copiar: ', err);
+            });
+        }
+
+        function parseTeam(elementId, teamName) {
+            const container = document.getElementById(elementId);
+            const items = container.querySelectorAll('.player-item');
+            let list = `*${teamName}*\n`;
+            items.forEach(item => {
+                const name = item.querySelector('span:last-child').innerText; // last-child to skip badge if exists
+                const isGK = item.classList.contains('gk');
+                list += `${isGK ? '🧤 ' : '🏃 '}${name}\n`;
+            });
+            return list;
+        }
+
+        function renderTeam(containerId, gkName, fieldPlayers) {
+            const container = document.getElementById(containerId);
+            let html = '';
+
+            // Add GK
+            html += `
+                <div class="player-item gk">
+                    <span class="badge">GK</span>
+                    <span>${gkName}</span>
+                </div>
+            `;
+
+            // Add Players
+            fieldPlayers.forEach(p => {
+                html += `
+                    <div class="player-item">
+                        <span>${p}</span>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Pre-fill some data for demo if empty
+        window.onload = () => {
+            if (document.getElementById('fieldPlayers').value === '') {
+                // Keep the placeholder clean, but we could add demo data if requested.
+            }
+        }
+    </script>
+</body>
+
+</html>
